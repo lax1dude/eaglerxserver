@@ -93,6 +93,15 @@ public class VanillaInitializer {
 			if (pipelineData.minecraftProtocol >= 764) {
 				buffer.writeLong(pipelineData.uuid.getMostSignificantBits());
 				buffer.writeLong(pipelineData.uuid.getLeastSignificantBits());
+			} else if (pipelineData.minecraftProtocol >= 759) {
+				if (pipelineData.minecraftProtocol <= 760) {
+					// 1.19 to 1.19.2 no profile public key
+					buffer.writeBoolean(false);
+				}
+				if (pipelineData.minecraftProtocol >= 760) {
+					// 1.19.1 to 1.20.1 no profile UUID
+					buffer.writeBoolean(false);
+				}
 			}
 			ctx.fireChannelRead(buffer.retain());
 		} finally {
@@ -177,7 +186,7 @@ public class VanillaInitializer {
 					break;
 				}
 			} else if (connectionState == STATE_STALLING) {
-				if (pktId == 0x40) {
+				if (pktId == 0x40 && pipelineData.minecraftProtocol <= 47) {
 					// S40PacketDisconnect
 					handleKickPacket(ctx, msg);
 				} else {
